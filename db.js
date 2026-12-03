@@ -93,6 +93,9 @@
     setPagado: function (id, v) {
       return need().from('inscripciones').update({ pagado: v }).eq('id', id).then(unwrap);
     },
+    setDescuento: function (id, on) {
+      return need().from('inscripciones').update({ pago_metodo: on ? 'DESC50' : null }).eq('id', id).then(unwrap);
+    },
     borrar: function (id) {
       return need().from('inscripciones').delete().eq('id', id).then(unwrap);
     },
