@@ -72,10 +72,10 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 .si::-webkit-outer-spin-button,.si::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .si:focus{border-color:var(--d);box-shadow:0 0 0 3px rgba(207,221,23,.6)}
 .m.edit{border-left-width:8px}
-.ed{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-.ed .sv{flex:1;font:700 15px 'Instrument Sans';border:0;border-radius:11px;padding:11px;background:var(--d);color:var(--l);cursor:pointer}
+.ed{display:flex;gap:8px;align-items:stretch;margin-top:10px;flex-wrap:wrap;min-width:0}.m{overflow:hidden}.m .row b{min-width:0;overflow-wrap:anywhere}
+.ed .sv{flex:1 1 0;min-width:0;font:700 15px 'Instrument Sans';border:0;border-radius:11px;padding:11px;background:var(--d);color:var(--l);cursor:pointer}
 .ed .sv:active{transform:scale(.98)}
-.ed .dl{font:700 13px 'Instrument Sans';border:0;border-radius:11px;padding:11px 12px;background:#eee8dc;color:#8a5a4a;cursor:pointer}
+.ed .dl{flex:0 0 46px;width:46px;font:700 16px 'Instrument Sans';border:0;border-radius:11px;padding:0;background:#eee8dc;color:#8a5a4a;cursor:pointer}
 .ed .msg{flex-basis:100%;font-size:13px;color:#b04a2a}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--l);color:var(--d);font:700 15px 'Instrument Sans';padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -98,7 +98,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 <div id="ko"></div>
 <a class="btn" href="/3ra-edicion.pdf" download>Descargar cronograma y cuadros en PDF</a>
 <div class="orgbar" id="org"></div>
-<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis</span></footer>
+<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v4</span></footer>
 </div>
 <script src="/vendor/supabase.js"></script><script src="/config.js"></script><script src="/db.js"></script>
 <script>
@@ -145,10 +145,10 @@ function drawStand(){
 function card(o){ /* o: {cat,key,kind,a,b,s,top,nn,lab} */
   const s=o.s, w=s?(s[0]>s[1]?'win-a':'win-b'):'', ed=ORG&&o.a&&o.b;
   const cell=(i,name)=>{const v=s?s[i]:'';
-    const right=ed?`<input class="si" type="number" min="0" max="41" inputmode="numeric" pattern="[0-9]*" id="${o.key}${i?'b':'a'}" data-key="${o.key}" data-kind="${o.kind}" data-side="${i}" value="${v}" placeholder="–">`
+    const right=ed?`<input class="si" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" id="${o.key}${i?'b':'a'}" data-key="${o.key}" data-kind="${o.kind}" data-side="${i}" value="${v}" placeholder="–">`
       :(s?`<span class="sc">${v}</span>`:'');
     return `<div class="row ${i?'rb':'ra'}"><b>${i?'<i>VS </i>':''}${name?nm(name):'<span class="tbd">Por definir</span>'}</b>${right}</div>`;};
-  const foot=ed?`<div class="ed"><button class="sv" data-k="${o.key}" data-kind="${o.kind}">${s?'Actualizar':'Guardar'}</button>${s?`<button class="dl" data-del="${o.key}" data-kind="${o.kind}" title="Borrar resultado">Borrar</button>`:''}<span class="msg" id="${o.key}m"></span></div>`:'';
+  const foot=ed?`<div class="ed"><button class="sv" data-k="${o.key}" data-kind="${o.kind}">${s?'Actualizar':'Guardar'}</button>${s?`<button class="dl" data-del="${o.key}" data-kind="${o.kind}" title="Borrar resultado" aria-label="Borrar resultado">✕</button>`:''}<span class="msg" id="${o.key}m"></span></div>`:'';
   return `<div class="m ${o.cat} ${w} ${s?'done':''} ${ed?'edit':''}">${o.nn?`<span class="nn">#${o.nn}</span>`:''}${o.top?`<div class="ct">${o.top}</div>`:''}${cell(0,o.a)}${cell(1,o.b)}${foot}</div>`;
 }
 function mcard(x){return card({cat:x.cat,key:'g'+x.n,kind:'g',a:x.a,b:x.b,s:R.g[x.n],nn:x.n,top:`${x.h} · Cancha ${x.c}`});}
@@ -221,16 +221,17 @@ document.addEventListener('click',e=>{
   }).catch(()=>{msg.textContent='No se pudo guardar. Revisa la señal e intenta otra vez.';b.disabled=false;});
 });
 /* marcador automático: en grupos el otro = 21 − el que escribes; en eliminación, si el que escribes no llega a la meta, el otro es la meta */
-document.addEventListener('input',e=>{
+function autoCalc(e){
   const el=e.target; if(!el.classList||!el.classList.contains('si')) return;
   const key=el.dataset.key, kind=el.dataset.kind, side=+el.dataset.side;
-  const other=document.getElementById(key+(side?'a':'b')); const v=parseInt(el.value,10);
+  el.value=el.value.replace(/\D/g,''); const other=document.getElementById(key+(side?'a':'b')); const v=parseInt(el.value,10);
   if(isNaN(v)){other.value='';return}
   const id=kind==='g'?key.slice(1):key;
   if(kind==='g'){ if(v>=0&&v<=21) other.value=21-v; }
   else { const t=/F$/.test(id)?21:11; if(v>=0&&v<t) other.value=t; else if(v===t && parseInt(other.value,10)===t) other.value=''; }
   const msg=document.getElementById(key+'m'); if(msg) msg.textContent='';
-});
+}
+['input','keyup','change'].forEach(ev=>document.addEventListener(ev,autoCalc));
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('si')){const b=document.querySelector(`button[data-k="${e.target.dataset.key}"]`); if(b) b.click();}});
 function toast(t){let d=document.getElementById('toast'); if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d);} d.textContent=t; d.className='on'; clearTimeout(d._t); d._t=setTimeout(()=>d.className='',2200);}
 /* ---------- modo organizador ---------- */
