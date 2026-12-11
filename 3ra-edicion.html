@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>3ra Edición · Cruces y horarios · Caribbean Tennis</title>
+<title>3ra Edición · En vivo · Caribbean Tennis</title>
 <link rel="icon" href="/favicon.svg"><meta property="og:image" content="/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@500;700&display=swap">
 <style>
@@ -30,33 +30,162 @@ h2{font-family:'Big Shoulders Display';font-weight:900;text-transform:uppercase;
 .cuadros img{width:100%;border-radius:12px;display:block;margin-bottom:14px}
 .btn{display:inline-block;background:var(--l);color:var(--d);font-weight:700;text-decoration:none;padding:13px 20px;border-radius:999px;margin-top:10px}
 footer{margin-top:50px;color:var(--g);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+.sc{display:inline-block;min-width:26px;text-align:center;font:900 16px 'Big Shoulders Display';background:var(--d);color:var(--l);border-radius:6px;padding:1px 6px;margin-left:6px}
+.m .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.m.win-a .ra b,.m.win-b .rb b{text-decoration:underline;text-decoration-color:var(--l);text-decoration-thickness:3px}
+.ed{display:flex;gap:6px;align-items:center;margin-top:8px}.ed input{width:54px;font:700 16px 'Instrument Sans';padding:6px;border-radius:8px;border:1px solid var(--g);text-align:center}
+.ed button,.orgbar button{font:700 13px 'Instrument Sans';border:0;border-radius:8px;padding:8px 12px;background:var(--d);color:var(--l);cursor:pointer}
+.ed .msg{font-size:12px;color:#b04a2a}
+.orgbar{background:var(--s);border-radius:14px;padding:14px;margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.orgbar input{font:500 15px 'Instrument Sans';padding:10px 12px;border-radius:10px;border:1px solid var(--t);background:var(--d);color:var(--c)}
+.orgbar button{background:var(--l);color:var(--d)}
+table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);border-radius:12px;overflow:hidden}
+.st th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--g);text-align:center;padding:9px 6px;background:var(--d2)}
+.st th:nth-child(2){text-align:left}.st td{padding:8px 6px;text-align:center;border-top:1px solid #0a2533}.st td:nth-child(2){text-align:left;font-weight:700}
+.st td.p{font:900 17px 'Big Shoulders Display';color:var(--g)}
+.st tr.q td.p{color:var(--l)}.st tr.dq td.p{color:var(--t)}
+.st tr.out{opacity:.55}
+.leg2{font-size:13px;color:var(--g);margin:8px 0 0}
+.kor{margin-bottom:18px}.kor .th{font-family:'Big Shoulders Display';font-weight:900;font-size:22px;color:var(--l);margin:6px 0}
+.live[hidden]{display:none}.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--g)}.live:before{content:'';width:8px;height:8px;border-radius:50%;background:#5ad17a}
+.scroll{overflow-x:auto}
 </style></head><body><div class="wrap">
 <header><a class="home" href="/"><img src="/favicon.svg" alt="">Caribbean Tennis</a><a href="/3ra-edicion.pdf" download>Descargar PDF</a></header>
 <div class="k">3ra Edición · Domingo 13 de diciembre · Parque de Raquetas</div>
-<h1>Cruces y <span>horarios</span></h1>
-<div class="sub">Fase de grupos de 10:00 a.m. a 2:25 p.m. · Eliminación directa desde las 2:30 p.m.</div>
+<h1>Resultados <span>en vivo</span></h1>
+<div class="sub">Fase de grupos de 10:00 a.m. a 2:25 p.m. · Eliminación directa desde las 2:30 p.m. <span id="lv" class="live" hidden>En vivo</span></div>
 <div class="search"><input id="q" placeholder="Busca tu nombre…" autocomplete="off"><div id="r" class="res"></div></div>
+<h2>Tabla de posiciones</h2>
+<div class="tabs" id="stt"><button data-c="H" class="on">Future hombres</button><button data-c="M">Future mujeres</button></div>
+<div class="scroll"><table class="st" id="st"></table></div>
+<div class="leg2" id="stl"></div>
 <h2>Fase de grupos</h2>
-<div class="tabs"><button data-f="all" class="on">Todos</button><button data-f="H">Future hombres</button><button data-f="M">Future mujeres</button></div>
+<div class="tabs" id="gt"><button data-f="all" class="on">Todos</button><button data-f="H">Future hombres</button><button data-f="M">Future mujeres</button></div>
 <div id="g"></div>
-<h2>Cuadros de eliminación</h2>
-<div class="cuadros"><img src="/img/3ra/cuadro_hombres.png" alt="Cuadro de eliminación Future hombres" loading="lazy"><img src="/img/3ra/cuadro_mujeres.png" alt="Cuadro de eliminación Future mujeres" loading="lazy"></div>
-<a class="btn" href="/3ra-edicion.pdf" download>Descargar todo en PDF</a>
+<h2>Eliminación directa</h2>
+<div class="tabs" id="kt"><button data-c="H" class="on">Future hombres</button><button data-c="M">Future mujeres</button></div>
+<div id="ko"></div>
+<a class="btn" href="/3ra-edicion.pdf" download>Descargar cronograma y cuadros en PDF</a>
+<div class="orgbar" id="org"></div>
 <footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis</span></footer>
 </div>
+<script src="/vendor/supabase.js"></script><script src="/config.js"></script><script src="/db.js"></script>
 <script>
 const D=[{"n": 1, "h": "10:00 a.m.", "t": 1, "c": 2, "cat": "H", "a": "Luis Miguel Esquiaqui", "b": "Hanner Andrés Gutiérrez Peña"}, {"n": 2, "h": "10:00 a.m.", "t": 1, "c": 3, "cat": "H", "a": "Dilan Ochoa", "b": "Juan Pablo Rubiano"}, {"n": 3, "h": "10:00 a.m.", "t": 1, "c": 4, "cat": "H", "a": "Jheyser Vélez Mendoza", "b": "José Felipe Ortega Herazo"}, {"n": 4, "h": "10:00 a.m.", "t": 1, "c": 5, "cat": "H", "a": "Juan Sebastián Franco Salcedo", "b": "Brayan José Mercado Alcalá"}, {"n": 5, "h": "10:00 a.m.", "t": 1, "c": 8, "cat": "M", "a": "Natalie Durán", "b": "Mariana Martínez"}, {"n": 6, "h": "10:00 a.m.", "t": 1, "c": 9, "cat": "M", "a": "Valeria Isabel Marchena Comas", "b": "María Victoria Forero Miranda"}, {"n": 7, "h": "10:30 a.m.", "t": 2, "c": 2, "cat": "H", "a": "Vicente Florián Manotas", "b": "Mateo Chang"}, {"n": 8, "h": "10:30 a.m.", "t": 2, "c": 3, "cat": "H", "a": "Álvaro Carbonell Colina", "b": "Duván de Jesús Ochoa Molina"}, {"n": 9, "h": "10:30 a.m.", "t": 2, "c": 4, "cat": "H", "a": "Kenny Rogers Held Melo", "b": "Pablo Ortega Herazo"}, {"n": 10, "h": "10:30 a.m.", "t": 2, "c": 5, "cat": "H", "a": "Luis Mercado Navarro", "b": "Hildebrando Posada"}, {"n": 11, "h": "10:30 a.m.", "t": 2, "c": 8, "cat": "H", "a": "José Rafael Púa Ortega", "b": "Andrés Hederich"}, {"n": 12, "h": "10:30 a.m.", "t": 2, "c": 9, "cat": "M", "a": "Daniela Bula Hernández", "b": "María Paola Bertel Caballero"}, {"n": 13, "h": "11:00 a.m.", "t": 3, "c": 2, "cat": "H", "a": "Gustavo Vilardi", "b": "Daniel Enrique Ramírez Ahumada"}, {"n": 14, "h": "11:00 a.m.", "t": 3, "c": 3, "cat": "H", "a": "Juan Pablo Rubiano", "b": "Juan Sebastián Franco Salcedo"}, {"n": 15, "h": "11:00 a.m.", "t": 3, "c": 4, "cat": "H", "a": "Hanner Andrés Gutiérrez Peña", "b": "Santiago González"}, {"n": 16, "h": "11:00 a.m.", "t": 3, "c": 5, "cat": "M", "a": "Isabella Díaz", "b": "Natalie Durán"}, {"n": 17, "h": "11:00 a.m.", "t": 3, "c": 8, "cat": "M", "a": "María Victoria Forero Miranda", "b": "Elena Cherenek"}, {"n": 18, "h": "11:00 a.m.", "t": 3, "c": 9, "cat": "M", "a": "Luzangely Mayoral Quintero", "b": "Valeria Isabel Marchena Comas"}, {"n": 19, "h": "11:30 a.m.", "t": 4, "c": 2, "cat": "H", "a": "Ismael Robinson", "b": "Armando Mojica"}, {"n": 20, "h": "11:30 a.m.", "t": 4, "c": 3, "cat": "H", "a": "Hildebrando Posada", "b": "Andrés Zapata"}, {"n": 21, "h": "11:30 a.m.", "t": 4, "c": 4, "cat": "H", "a": "Alejandro Pacheco Herazo", "b": "Jaiver Enrique Manga Salas"}, {"n": 22, "h": "11:30 a.m.", "t": 4, "c": 5, "cat": "H", "a": "José Felipe Ortega Herazo", "b": "Luis Prada"}, {"n": 23, "h": "11:30 a.m.", "t": 4, "c": 8, "cat": "H", "a": "César Ávila Posada", "b": "Anthony Chain"}, {"n": 24, "h": "11:30 a.m.", "t": 4, "c": 9, "cat": "M", "a": "María Paola Bertel Caballero", "b": "Laura Carolina González"}, {"n": 25, "h": "12:00 p.m.", "t": 5, "c": 2, "cat": "H", "a": "Frank Galindo", "b": "Gustavo Vilardi"}, {"n": 26, "h": "12:00 p.m.", "t": 5, "c": 3, "cat": "H", "a": "Andrés Hederich", "b": "Kevin Rojas Ojeda"}, {"n": 27, "h": "12:00 p.m.", "t": 5, "c": 4, "cat": "H", "a": "Antonio Chaljub Rojas", "b": "Sergio Daniel Torres Fajardo"}, {"n": 28, "h": "12:00 p.m.", "t": 5, "c": 5, "cat": "H", "a": "Luis Esteban", "b": "Luis Miguel Esquiaqui"}, {"n": 29, "h": "12:00 p.m.", "t": 5, "c": 8, "cat": "M", "a": "Betty Salcedo Fuentes", "b": "Daniela Bula Hernández"}, {"n": 30, "h": "12:00 p.m.", "t": 5, "c": 9, "cat": "M", "a": "Manuela Hincapié", "b": "Isabella Díaz"}, {"n": 31, "h": "12:30 p.m.", "t": 6, "c": 2, "cat": "H", "a": "Emmanuel Alberto Ruiz de León", "b": "Hansy Yused León Rodríguez"}, {"n": 32, "h": "12:30 p.m.", "t": 6, "c": 3, "cat": "H", "a": "Anthony Chain", "b": "Iván Tous"}, {"n": 33, "h": "12:30 p.m.", "t": 6, "c": 4, "cat": "H", "a": "Guillermo Guzmán", "b": "Ismael Robinson"}, {"n": 34, "h": "12:30 p.m.", "t": 6, "c": 5, "cat": "H", "a": "Daniel Enrique Ramírez Ahumada", "b": "Jheyser Vélez Mendoza"}, {"n": 35, "h": "12:30 p.m.", "t": 6, "c": 8, "cat": "H", "a": "Luis Prada", "b": "Dilan Ochoa"}, {"n": 36, "h": "12:30 p.m.", "t": 6, "c": 9, "cat": "H", "a": "Andrés Zapata", "b": "Natalia Gutiérrez"}, {"n": 37, "h": "1:00 p.m.", "t": 7, "c": 2, "cat": "H", "a": "Kenneth Viloria", "b": "Kenny Rogers Held Melo"}, {"n": 38, "h": "1:00 p.m.", "t": 7, "c": 3, "cat": "H", "a": "Kevin Rojas Ojeda", "b": "Frank Galindo"}, {"n": 39, "h": "1:00 p.m.", "t": 7, "c": 4, "cat": "H", "a": "Brayan José Mercado Alcalá", "b": "Antonio Chaljub Rojas"}, {"n": 40, "h": "1:00 p.m.", "t": 7, "c": 5, "cat": "H", "a": "Sergio Daniel Torres Fajardo", "b": "Óscar Andrés Pinzón"}, {"n": 41, "h": "1:00 p.m.", "t": 7, "c": 8, "cat": "M", "a": "Jacky Smith", "b": "Betty Salcedo Fuentes"}, {"n": 42, "h": "1:00 p.m.", "t": 7, "c": 9, "cat": "M", "a": "Laura Carolina González", "b": "Manuela Hincapié"}, {"n": 43, "h": "1:30 p.m.", "t": 8, "c": 2, "cat": "H", "a": "Pablo Ortega Herazo", "b": "Álvaro Carbonell Colina"}, {"n": 44, "h": "1:30 p.m.", "t": 8, "c": 3, "cat": "H", "a": "Jaiver Enrique Manga Salas", "b": "César Ávila Posada"}, {"n": 45, "h": "1:30 p.m.", "t": 8, "c": 4, "cat": "H", "a": "Iván Tous", "b": "José Rafael Púa Ortega"}, {"n": 46, "h": "1:30 p.m.", "t": 8, "c": 5, "cat": "H", "a": "Armando Mojica", "b": "Vicente Florián Manotas"}, {"n": 47, "h": "1:30 p.m.", "t": 8, "c": 8, "cat": "H", "a": "Santiago González", "b": "Alejandro Pacheco Herazo"}, {"n": 48, "h": "1:30 p.m.", "t": 8, "c": 9, "cat": "M", "a": "Mariana Martínez", "b": "Luzangely Mayoral Quintero"}, {"n": 49, "h": "2:00 p.m.", "t": 9, "c": 2, "cat": "H", "a": "Duván de Jesús Ochoa Molina", "b": "Luis Mercado Navarro"}, {"n": 50, "h": "2:00 p.m.", "t": 9, "c": 3, "cat": "H", "a": "Hansy Yused León Rodríguez", "b": "Luis Esteban"}, {"n": 51, "h": "2:00 p.m.", "t": 9, "c": 4, "cat": "H", "a": "Mateo Chang", "b": "Emmanuel Alberto Ruiz de León"}, {"n": 52, "h": "2:00 p.m.", "t": 9, "c": 5, "cat": "H", "a": "Óscar Andrés Pinzón", "b": "Kenneth Viloria"}, {"n": 53, "h": "2:00 p.m.", "t": 9, "c": 8, "cat": "H", "a": "Natalia Gutiérrez", "b": "Guillermo Guzmán"}, {"n": 54, "h": "2:00 p.m.", "t": 9, "c": 9, "cat": "M", "a": "Elena Cherenek", "b": "Jacky Smith"}], S={"Hildebrando Posada": 1, "Frank Galindo": 2, "Hanner Andrés Gutiérrez Peña": 3, "Kenny Rogers Held Melo": 4, "Álvaro Carbonell Colina": 5, "Alejandro Pacheco Herazo": 6, "José Felipe Ortega Herazo": 7, "Natalia Gutiérrez": 8};
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const nm=n=>esc(n)+(S[n]?`<span class="sd">${S[n]}</span>`:'');
+const KEY='r3';
+let R={g:{},k:{}}, ORG=false, F='all', SC='H', KC='H';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=n=>n?esc(n)+(S[n]?`<span class="sd">${S[n]}</span>`:''):'';
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-let F='all';
-function grid(){const g=document.getElementById('g');let h='';const ts=[...new Set(D.map(x=>x.t))];
- for(const t of ts){const ms=D.filter(x=>x.t===t&&(F==='all'||x.cat===F));if(!ms.length)continue;
-  h+=`<div class="turn"><div class="th">${ms[0].h}</div><div class="grid">`+ms.map(x=>`<div class="m ${x.cat}"><span class="nn">#${x.n}</span><div class="ct">Cancha ${x.c}</div><b>${nm(x.a)}</b><b><i>VS </i>${nm(x.b)}</b></div>`).join('')+'</div></div>';}
- g.innerHTML=h;}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');F=b.dataset.f;grid();});
-document.getElementById('q').oninput=e=>{const q=norm(e.target.value.trim());const r=document.getElementById('r');if(q.length<3){r.innerHTML='';return}
- const names=[...new Set(D.flatMap(x=>[x.a,x.b]))].filter(n=>norm(n).includes(q)).slice(0,5);
- r.innerHTML=names.length?names.map(n=>`<div class="who">${nm(n)}</div>`+D.filter(x=>x.a===n||x.b===n).map(x=>`<div class="pm"><b class="n">#${x.n}</b><div><div class="h">${x.h} · Cancha ${x.c}</div><div class="v">contra ${nm(x.a===n?x.b:x.a)}</div></div></div>`).join('')).join(''):'<div class="v">No encontramos ese nombre.</div>';};
-grid();
+const PLAYERS={H:[...new Set(D.filter(x=>x.cat==='H').flatMap(x=>[x.a,x.b]))],M:[...new Set(D.filter(x=>x.cat==='M').flatMap(x=>[x.a,x.b]))]};
+const QUAL={H:25,M:8}, DIRECT={H:7,M:8};
+function standings(c){
+  const t={}; PLAYERS[c].forEach(p=>t[p]={p,pj:0,pg:0,pp:0,pf:0,pc:0});
+  D.filter(x=>x.cat===c).forEach(x=>{const s=R.g[x.n]; if(!s) return; const A=t[x.a],B=t[x.b];
+    A.pj++;B.pj++;A.pf+=s[0];A.pc+=s[1];B.pf+=s[1];B.pc+=s[0];
+    if(s[0]>s[1]){A.pg++;B.pp++} else if(s[1]>s[0]){B.pg++;A.pp++} });
+  return Object.values(t).sort((a,b)=>b.pg-a.pg||(b.pf-b.pc)-(a.pf-a.pc)||b.pf-a.pf||a.pc-b.pc||a.p.localeCompare(b.p));
+}
+function drawStand(){
+  const s=standings(SC); const q=QUAL[SC], dq=DIRECT[SC];
+  document.getElementById('st').innerHTML='<tr><th>#</th><th>Jugador</th><th>PJ</th><th>PG</th><th>PP</th><th>PF</th><th>PC</th><th>Dif</th></tr>'+
+   s.map((r,i)=>`<tr class="${i<dq&&SC==='H'?'q':i<q?'dq':'out'}"><td class="p">${i+1}</td><td>${nm(r.p)}</td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pp}</td><td>${r.pf}</td><td>${r.pc}</td><td>${r.pf-r.pc>0?'+':''}${r.pf-r.pc}</td></tr>`).join('');
+  const done=D.filter(x=>x.cat===SC&&R.g[x.n]).length, tot=D.filter(x=>x.cat===SC).length;
+  document.getElementById('stl').textContent=(SC==='H'?'Del 1 al 7 pasan directo a octavos · del 8 al 25 juegan 16vos':'Las 8 primeras pasan a cuartos')+` · ${done} de ${tot} partidos jugados`;
+}
+function scoreHTML(s,key,kind,a,b){
+  let h='';
+  if(ORG&&a&&b){h=`<div class="ed"><input type="number" min="0" max="41" inputmode="numeric" id="${key}a" value="${s?s[0]:''}"><span>–</span><input type="number" min="0" max="41" inputmode="numeric" id="${key}b" value="${s?s[1]:''}"><button data-k="${key}" data-kind="${kind}">Guardar</button>${s?`<button data-del="${key}" data-kind="${kind}">Borrar</button>`:''}<span class="msg" id="${key}m"></span></div>`}
+  return h;
+}
+function mcard(x){
+  const s=R.g[x.n]; const w=s?(s[0]>s[1]?'win-a':'win-b'):'';
+  return `<div class="m ${x.cat} ${w}"><span class="nn">#${x.n}</span><div class="ct">${x.h} · Cancha ${x.c}</div>
+   <div class="row ra"><b>${nm(x.a)}</b>${s?`<span class="sc">${s[0]}</span>`:''}</div>
+   <div class="row rb"><b><i>VS </i>${nm(x.b)}</b>${s?`<span class="sc">${s[1]}</span>`:''}</div>${scoreHTML(s,'g'+x.n,'g',x.a,x.b)}</div>`;
+}
+function grid(){
+  let h='';const ts=[...new Set(D.map(x=>x.t))];
+  for(const t of ts){const ms=D.filter(x=>x.t===t&&(F==='all'||x.cat===F));if(!ms.length)continue;
+    h+=`<div class="turn"><div class="th">${ms[0].h}</div><div class="grid">`+ms.map(mcard).join('')+'</div></div>';}
+  document.getElementById('g').innerHTML=h;
+}
+/* ---------- eliminación directa ---------- */
+function koStruct(c){
+  const st=standings(c).map(r=>r.p); const pos=i=>st[i-1]||null;
+  const rounds=[]; const W={};
+  const res=(id,a,b)=>{const s=R.k[id]; let w=null; if(s&&a&&b&&s[0]!==s[1]) w=s[0]>s[1]?a:b; W[id]=w; return {id,a,b,s,w};};
+  if(c==='H'){
+    const pre=[]; for(let s=8;s<=16;s++) pre.push(res('HP'+s,pos(s),pos(33-s)));
+    rounds.push({n:'16vos',h:'2:30 – 3:25 p.m.',ms:pre,lab:pre.map(m=>{const s=+m.id.slice(2);return `${s}º vs ${33-s}º`})});
+    const ent=p=>p<=7?pos(p):W['HP'+p];
+    const ord=[[1,16],[8,9],[5,12],[4,13],[3,14],[6,11],[7,10],[2,15]];
+    const oc=ord.map((o,i)=>res('HO'+(i+1),ent(o[0]),ent(o[1]))); rounds.push({n:'Octavos',h:'3:30 – 4:25 p.m.',ms:oc});
+    const qf=[0,1,2,3].map(i=>res('HQ'+(i+1),W['HO'+(2*i+1)],W['HO'+(2*i+2)])); rounds.push({n:'Cuartos',h:'4:30 p.m.',ms:qf});
+    const sf=[0,1].map(i=>res('HS'+(i+1),W['HQ'+(2*i+1)],W['HQ'+(2*i+2)])); rounds.push({n:'Semifinal',h:'5:00 p.m.',ms:sf});
+    rounds.push({n:'Final',h:'5:30 p.m. · a 21 puntos',ms:[res('HF',W.HS1,W.HS2)]});
+    return {rounds,champ:W.HF};
+  }
+  const ord=[[1,8],[4,5],[3,6],[2,7]];
+  const qf=ord.map((o,i)=>res('MQ'+(i+1),pos(o[0]),pos(o[1]))); rounds.push({n:'Cuartos',h:'3:00 – 3:55 p.m.',ms:qf,lab:ord.map(o=>`${o[0]}ª vs ${o[1]}ª`)});
+  const sf=[0,1].map(i=>res('MS'+(i+1),W['MQ'+(2*i+1)],W['MQ'+(2*i+2)])); rounds.push({n:'Semifinal',h:'4:00 p.m.',ms:sf});
+  rounds.push({n:'Final',h:'5:00 p.m. · a 21 puntos',ms:[res('MF',W.MS1,W.MS2)]});
+  return {rounds,champ:W.MF};
+}
+function drawKO(){
+  const k=koStruct(KC); let h='';
+  k.rounds.forEach(r=>{h+=`<div class="kor"><div class="th">${r.n} <span style="font:500 14px Instrument Sans;color:var(--g)">${r.h}</span></div><div class="grid">`+
+    r.ms.map((m,i)=>{const w=m.w?(m.w===m.a?'win-a':'win-b'):''; const s=m.s;
+      return `<div class="m ${KC} ${w}">${r.lab?`<div class="ct">${r.lab[i]}</div>`:''}<div class="row ra"><b>${m.a?nm(m.a):'Por definir'}</b>${s?`<span class="sc">${s[0]}</span>`:''}</div><div class="row rb"><b><i>VS </i>${m.b?nm(m.b):'Por definir'}</b>${s?`<span class="sc">${s[1]}</span>`:''}</div>${scoreHTML(s,m.id,'k',m.a,m.b)}</div>`}).join('')+'</div></div>';});
+  if(k.champ) h+=`<div class="search" style="text-align:center"><div class="k" style="margin:0">${KC==='H'?'Campeón':'Campeona'}</div><div class="who" style="color:var(--l);font-size:34px">${nm(k.champ)}</div></div>`;
+  document.getElementById('ko').innerHTML=h;
+}
+function search(){
+  const q=norm(document.getElementById('q').value.trim());const r=document.getElementById('r');if(q.length<3){r.innerHTML='';return}
+  const names=[...new Set(D.flatMap(x=>[x.a,x.b]))].filter(n=>norm(n).includes(q)).slice(0,5);
+  r.innerHTML=names.length?names.map(n=>`<div class="who">${nm(n)}</div>`+D.filter(x=>x.a===n||x.b===n).map(x=>{const s=R.g[x.n];const me=x.a===n?0:1;
+    return `<div class="pm"><b class="n">#${x.n}</b><div><div class="h">${x.h} · Cancha ${x.c}${s?` · <span class="sc">${s[me]}–${s[1-me]}</span>`:''}</div><div class="v">contra ${nm(x.a===n?x.b:x.a)}</div></div></div>`}).join('')).join(''):'<div class="v">No encontramos ese nombre.</div>';
+}
+function all(){drawStand();grid();drawKO();search();}
+/* ---------- tabs ---------- */
+function tabs(id,fn){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(b);});}
+tabs('gt',b=>{F=b.dataset.f;grid()}); tabs('stt',b=>{SC=b.dataset.c;drawStand()}); tabs('kt',b=>{KC=b.dataset.c;drawKO()});
+document.getElementById('q').oninput=search;
+/* ---------- datos ---------- */
+function load(){return DB.loadKV([KEY]).then(kv=>{const v=kv[KEY]; R={g:(v&&v.g)||{},k:(v&&v.k)||{}}; all();});}
+function valid(kind,id,a,b){
+  if(!(Number.isInteger(a)&&Number.isInteger(b))||a<0||b<0) return 'Escribe los dos marcadores.';
+  if(a===b) return 'No puede haber empate.';
+  if(kind==='g') return a+b===21?'':'En fase de grupos los puntos deben sumar 21 (va '+(a+b)+').';
+  const t=/F$/.test(id)?21:11; return Math.max(a,b)===t?'':'El ganador debe llegar a '+t+'.';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||!ORG) return;
+  const key=b.dataset.k||b.dataset.del; if(!key) return; const kind=b.dataset.kind; const id=kind==='g'?key.slice(1):key;
+  const msg=document.getElementById(key+'m');
+  let val=null;
+  if(b.dataset.k){const a=parseInt(document.getElementById(key+'a').value,10), c=parseInt(document.getElementById(key+'b').value,10);
+    const err=valid(kind,id,a,c); if(err){msg.textContent=err;return} val=[a,c];}
+  b.disabled=true; msg.textContent='Guardando…';
+  DB.loadKV([KEY]).then(kv=>{const v=kv[KEY]||{}; const cur={g:v.g||{},k:v.k||{}};
+    if(val) cur[kind][id]=val; else delete cur[kind][id];
+    return DB.saveKV([{key:KEY,value:cur}]).then(()=>{R=cur;all();});
+  }).catch(()=>{msg.textContent='No se pudo guardar. Revisa la señal e intenta otra vez.';b.disabled=false;});
+});
+/* ---------- modo organizador ---------- */
+function orgUI(email){
+  const o=document.getElementById('org');
+  if(email){ORG=email===CT_CONFIG.adminEmail.toLowerCase();
+    o.innerHTML=ORG?`<b>Modo organizador</b><span style="color:var(--g)">Escribe el marcador de cada partido y dale Guardar. La tabla se actualiza sola.</span><button id="lo">Cerrar sesión</button>`:`<span>Esta cuenta no es de organizador.</span><button id="lo">Cerrar sesión</button>`;
+    document.getElementById('lo').onclick=()=>DB.logout().then(()=>{ORG=false;orgUI(null);all();});
+  } else {
+    o.innerHTML=`<b>Modo organizador</b><input id="em" type="email" value="${CT_CONFIG.adminEmail}" autocomplete="username"><input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password"><button id="li">Entrar</button><span id="lm" style="color:var(--sa)"></span>`;
+    document.getElementById('li').onclick=()=>DB.login(document.getElementById('em').value.trim(),document.getElementById('pw').value).then(em=>{orgUI(em);all();}).catch(()=>document.getElementById('lm').textContent='Correo o contraseña incorrectos.');
+  }
+  all();
+}
+load(); DB.sessionEmail().then(orgUI);
+if(DB.live(k=>{if(k===KEY) load();},s=>{document.getElementById('lv').hidden=s!=='SUBSCRIBED'})); 
+setInterval(load,60000);
 </script></body></html>
