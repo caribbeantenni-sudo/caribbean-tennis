@@ -50,6 +50,9 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 .kor{margin-bottom:18px}.kor .th{font-family:'Big Shoulders Display';font-weight:900;font-size:22px;color:var(--l);margin:6px 0}
 .live[hidden]{display:none}.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--g)}.live:before{content:'';width:8px;height:8px;border-radius:50%;background:#5ad17a}
 .scroll{overflow-x:auto}
+.pl{display:inline-block;font:700 11px 'Instrument Sans';border-radius:999px;padding:3px 8px;white-space:nowrap;vertical-align:2px}
+.pl.o{background:var(--l);color:var(--d)}.pl.s{background:var(--t);color:var(--d)}.pl.x{background:#3a2a2a;color:var(--sa)}
+.who .pl{font-size:12px}
 </style></head><body><div class="wrap">
 <header><a class="home" href="/"><img src="/favicon.svg" alt="">Caribbean Tennis</a><a href="/3ra-edicion.pdf" download>Descargar PDF</a></header>
 <div class="k">3ra Edición · Domingo 13 de diciembre · Parque de Raquetas</div>
@@ -87,12 +90,30 @@ function standings(c){
     if(s[0]>s[1]){A.pg++;B.pp++} else if(s[1]>s[0]){B.pg++;A.pp++} });
   return Object.values(t).sort((a,b)=>b.pg-a.pg||(b.pf-b.pc)-(a.pf-a.pc)||b.pf-a.pf||a.pc-b.pc||a.p.localeCompare(b.p));
 }
+function status(c){
+  const st=standings(c); const left={}; PLAYERS[c].forEach(p=>left[p]=0);
+  D.filter(x=>x.cat===c&&!R.g[x.n]).forEach(x=>{left[x.a]++;left[x.b]++;});
+  const allDone=Object.values(left).every(v=>v===0);
+  const out={};
+  st.forEach((r,i)=>{
+    const mn=r.pg, mx=r.pg+left[r.p];
+    const above=st.filter(o=>o.p!==r.p&&o.pg+left[o.p]>=mn).length;  /* los que todavía podrían quedar por encima */
+    const surely=st.filter(o=>o.p!==r.p&&o.pg>mx).length;            /* los que ya quedan por encima seguro */
+    const lev=c==='H'?[[7,'Octavos'],[25,'16vos']]:[[8,'Cuartos']];
+    let tag='';
+    for(const [q,t] of lev){ if(allDone?i<q:above<q){tag=t;break;} }
+    if(!tag && (allDone? i>=lev[lev.length-1][0] : surely>=lev[lev.length-1][0])) tag=c==='H'?'Eliminado':'Eliminada';
+    out[r.p]=tag;
+  });
+  return out;
+}
+function pill(t){if(!t)return '';const x=t.startsWith('Elimin');return `<span class="pl ${x?'x':t==='16vos'?'s':'o'}" title="${x?t:'Clasificado a '+t.toLowerCase()}">${x?t:'✓ '+t}</span>`;}
 function drawStand(){
-  const s=standings(SC); const q=QUAL[SC], dq=DIRECT[SC];
-  document.getElementById('st').innerHTML='<tr><th>#</th><th>Jugador</th><th>PJ</th><th>PG</th><th>PP</th><th>PF</th><th>PC</th><th>Dif</th></tr>'+
-   s.map((r,i)=>`<tr class="${i<dq&&SC==='H'?'q':i<q?'dq':'out'}"><td class="p">${i+1}</td><td>${nm(r.p)}</td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pp}</td><td>${r.pf}</td><td>${r.pc}</td><td>${r.pf-r.pc>0?'+':''}${r.pf-r.pc}</td></tr>`).join('');
+  const s=standings(SC); const q=QUAL[SC], dq=DIRECT[SC]; const ST=status(SC);
+  document.getElementById('st').innerHTML='<tr><th>#</th><th>Jugador</th><th>PJ</th><th>PG</th><th>PP</th><th>PF</th><th>PC</th><th>Dif</th><th>Estado</th></tr>'+
+   s.map((r,i)=>`<tr class="${i<dq&&SC==='H'?'q':i<q?'dq':'out'}"><td class="p">${i+1}</td><td>${nm(r.p)}</td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pp}</td><td>${r.pf}</td><td>${r.pc}</td><td>${r.pf-r.pc>0?'+':''}${r.pf-r.pc}</td><td>${pill(ST[r.p])}</td></tr>`).join('');
   const done=D.filter(x=>x.cat===SC&&R.g[x.n]).length, tot=D.filter(x=>x.cat===SC).length;
-  document.getElementById('stl').textContent=(SC==='H'?'Del 1 al 7 pasan directo a octavos · del 8 al 25 juegan 16vos':'Las 8 primeras pasan a cuartos')+` · ${done} de ${tot} partidos jugados`;
+  document.getElementById('stl').textContent=(SC==='H'?'Del 1 al 7 pasan directo a octavos · del 8 al 25 juegan 16vos · ✓ = clasificación confirmada':'Las 8 primeras pasan a cuartos · ✓ = clasificación confirmada')+` · ${done} de ${tot} partidos jugados`;
 }
 function scoreHTML(s,key,kind,a,b){
   let h='';
@@ -144,7 +165,8 @@ function drawKO(){
 function search(){
   const q=norm(document.getElementById('q').value.trim());const r=document.getElementById('r');if(q.length<3){r.innerHTML='';return}
   const names=[...new Set(D.flatMap(x=>[x.a,x.b]))].filter(n=>norm(n).includes(q)).slice(0,5);
-  r.innerHTML=names.length?names.map(n=>`<div class="who">${nm(n)}</div>`+D.filter(x=>x.a===n||x.b===n).map(x=>{const s=R.g[x.n];const me=x.a===n?0:1;
+  const STA={...status('H'),...status('M')};
+  r.innerHTML=names.length?names.map(n=>`<div class="who">${nm(n)} ${pill(STA[n])}</div>`+D.filter(x=>x.a===n||x.b===n).map(x=>{const s=R.g[x.n];const me=x.a===n?0:1;
     return `<div class="pm"><b class="n">#${x.n}</b><div><div class="h">${x.h} · Cancha ${x.c}${s?` · <span class="sc">${s[me]}–${s[1-me]}</span>`:''}</div><div class="v">contra ${nm(x.a===n?x.b:x.a)}</div></div></div>`}).join('')).join(''):'<div class="v">No encontramos ese nombre.</div>';
 }
 function all(){drawStand();grid();drawKO();search();}
