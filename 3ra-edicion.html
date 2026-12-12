@@ -98,7 +98,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 <div id="ko"></div>
 <a class="btn" href="/3ra-edicion.pdf" download>Descargar cronograma y cuadros en PDF</a>
 <div class="orgbar" id="org"></div>
-<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v6</span></footer>
+<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v7</span></footer>
 </div>
 <script src="/vendor/supabase.js"></script><script src="/config.js"></script><script src="/db.js"></script>
 <script>
@@ -163,6 +163,7 @@ function grid(){
   document.getElementById('g').innerHTML=h;
 }
 /* ---------- eliminación directa ---------- */
+const KT={HP16:'3:00',HP8:'3:30',HP9:'3:30',HP12:'3:00',HP13:'3:00',HP14:'3:00',HP11:'3:00',HP10:'3:00',HP15:'3:30',HO1:'3:30',HO2:'4:00',HO3:'3:30',HO4:'3:30',HO5:'4:00',HO6:'4:00',HO7:'4:00',HO8:'4:00',HQ1:'4:30',HQ2:'4:00',HQ3:'4:30',HQ4:'4:30',HS1:'5:00',HS2:'5:00',HF:'5:30',MQ1:'2:30',MQ2:'2:30',MQ3:'2:30',MQ4:'2:30',MS1:'4:30',MS2:'4:30',MF:'5:00'};
 function koStruct(c){
   const st=standings(c).map(r=>r.p); const pos=i=>st[i-1]||null;
   const rounds=[]; const W={};
@@ -172,22 +173,22 @@ function koStruct(c){
     rounds.push({n:'16vos',h:'3:00 – 3:55 p.m.',ms:pre,lab:pre.map(m=>{const s=+m.id.slice(2);return `${s}º vs ${33-s}º`})});
     const ent=p=>p<=7?pos(p):W['HP'+p];
     const ord=[[1,16],[8,9],[5,12],[4,13],[3,14],[6,11],[7,10],[2,15]];
-    const oc=ord.map((o,i)=>res('HO'+(i+1),ent(o[0]),ent(o[1]))); rounds.push({n:'Octavos',h:'4:00 – 4:55 p.m.',ms:oc});
-    const qf=[0,1,2,3].map(i=>res('HQ'+(i+1),W['HO'+(2*i+1)],W['HO'+(2*i+2)])); rounds.push({n:'Cuartos',h:'5:00 p.m.',ms:qf});
-    const sf=[0,1].map(i=>res('HS'+(i+1),W['HQ'+(2*i+1)],W['HQ'+(2*i+2)])); rounds.push({n:'Semifinal',h:'5:30 p.m.',ms:sf});
-    rounds.push({n:'Final',h:'6:00 p.m. · a 21 puntos',ms:[res('HF',W.HS1,W.HS2)]});
+    const oc=ord.map((o,i)=>res('HO'+(i+1),ent(o[0]),ent(o[1]))); rounds.push({n:'Octavos',h:'3:30 – 4:25 p.m.',ms:oc});
+    const qf=[0,1,2,3].map(i=>res('HQ'+(i+1),W['HO'+(2*i+1)],W['HO'+(2*i+2)])); rounds.push({n:'Cuartos',h:'4:00 – 4:55 p.m.',ms:qf});
+    const sf=[0,1].map(i=>res('HS'+(i+1),W['HQ'+(2*i+1)],W['HQ'+(2*i+2)])); rounds.push({n:'Semifinal',h:'5:00 p.m.',ms:sf});
+    rounds.push({n:'Final',h:'5:30 p.m. · a 21 puntos',ms:[res('HF',W.HS1,W.HS2)]});
     return {rounds,champ:W.HF};
   }
   const ord=[[1,8],[4,5],[3,6],[2,7]];
   const qf=ord.map((o,i)=>res('MQ'+(i+1),pos(o[0]),pos(o[1]))); rounds.push({n:'Cuartos',h:'2:30 p.m.',ms:qf,lab:ord.map(o=>`${o[0]}ª vs ${o[1]}ª`)});
-  const sf=[0,1].map(i=>res('MS'+(i+1),W['MQ'+(2*i+1)],W['MQ'+(2*i+2)])); rounds.push({n:'Semifinal',h:'3:30 p.m.',ms:sf});
-  rounds.push({n:'Final',h:'4:30 p.m. · a 21 puntos',ms:[res('MF',W.MS1,W.MS2)]});
+  const sf=[0,1].map(i=>res('MS'+(i+1),W['MQ'+(2*i+1)],W['MQ'+(2*i+2)])); rounds.push({n:'Semifinal',h:'4:30 p.m.',ms:sf});
+  rounds.push({n:'Final',h:'5:00 p.m. · a 21 puntos',ms:[res('MF',W.MS1,W.MS2)]});
   return {rounds,champ:W.MF};
 }
 function drawKO(){
   const k=koStruct(KC); let h='';
   k.rounds.forEach(r=>{h+=`<div class="kor"><div class="th">${r.n} <span style="font:500 14px Instrument Sans;color:var(--g)">${r.h}</span></div><div class="grid">`+
-    r.ms.map((m,i)=>card({cat:KC,key:m.id,kind:'k',a:m.a,b:m.b,s:m.s,top:r.lab?r.lab[i]:''})).join('')+'</div></div>';});
+    r.ms.map((m,i)=>card({cat:KC,key:m.id,kind:'k',a:m.a,b:m.b,s:m.s,top:(r.lab?r.lab[i]+' · ':'')+KT[m.id]+' p.m.'})).join('')+'</div></div>';});
   if(k.champ) h+=`<div class="search" style="text-align:center"><div class="k" style="margin:0">${KC==='H'?'Campeón':'Campeona'}</div><div class="who" style="color:var(--l);font-size:34px">${nm(k.champ)}</div></div>`;
   document.getElementById('ko').innerHTML=h;
 }
