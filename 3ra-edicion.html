@@ -80,6 +80,17 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--l);color:var(--d);font:700 15px 'Instrument Sans';padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+
+#kitsec h2{margin-top:44px}
+.kitbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.kitbar input{flex:1;min-width:200px;font:500 16px 'Instrument Sans';padding:12px 14px;border-radius:12px;border:2px solid var(--t);background:var(--d);color:var(--c)}
+.kc{font:900 26px 'Big Shoulders Display';color:var(--l)}
+.kits{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.kit{display:flex;align-items:center;gap:12px;background:var(--s);border-radius:12px;padding:10px 12px;cursor:pointer;user-select:none;border:2px solid transparent}
+.kit .bx{width:30px;height:30px;flex:none;border-radius:8px;border:2px solid var(--g);display:flex;align-items:center;justify-content:center;font:900 18px 'Instrument Sans';color:var(--d)}
+.kit.on{border-color:var(--l)}.kit.on .bx{background:var(--l);border-color:var(--l)}
+.kit b{display:block;font-size:15px}.kit small{color:var(--g);font-size:12px}
+.kit.busy{opacity:.5;pointer-events:none}
 </style></head><body><div class="wrap">
 <header><a class="home" href="/"><img src="/favicon.svg" alt="">Caribbean Tennis</a><a href="/3ra-edicion.pdf" download>Descargar PDF</a></header>
 <div class="k">3ra Edición · Domingo 13 de diciembre · Parque de Raquetas</div>
@@ -97,8 +108,14 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 <div class="tabs" id="kt"><button data-c="H" class="on">Future hombres</button><button data-c="M">Future mujeres</button></div>
 <div id="ko"></div>
 <a class="btn" href="/3ra-edicion.pdf" download>Descargar cronograma y cuadros en PDF</a>
+<section id="kitsec" hidden>
+<h2>Kits de bienvenida</h2>
+<div class="kitbar"><input id="kq" placeholder="Busca al jugador…" autocomplete="off"><div class="kc" id="kc"></div></div>
+<div class="tabs" id="kt2"><button data-k="all" class="on">Todos</button><button data-k="no">Sin entregar</button><button data-k="si">Entregados</button></div>
+<div class="kits" id="kl"></div>
+</section>
 <div class="orgbar" id="org"></div>
-<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v11</span></footer>
+<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v12</span></footer>
 </div>
 <script src="/vendor/supabase.js"></script><script src="/config.js"></script><script src="/db.js"></script>
 <script>
@@ -199,7 +216,7 @@ function search(){
   r.innerHTML=names.length?names.map(n=>`<div class="who">${nm(n)} ${pill(STA[n])}</div>`+D.filter(x=>x.a===n||x.b===n).map(x=>{const s=R.g[x.n];const me=x.a===n?0:1;
     return `<div class="pm"><b class="n">#${x.n}</b><div><div class="h">${x.h} · Cancha ${x.c}${s?` · <span class="sc">${s[me]}–${s[1-me]}</span>`:''}</div><div class="v">contra ${nm(x.a===n?x.b:x.a)}</div></div></div>`}).join('')).join(''):'<div class="v">No encontramos ese nombre.</div>';
 }
-function all(){drawStand();grid();drawKO();search();}
+function all(){drawStand();grid();drawKO();search();if(typeof drawKits==='function')drawKits();}
 /* ---------- tabs ---------- */
 function tabs(id,fn){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(b);});}
 tabs('gt',b=>{F=b.dataset.f;grid()}); tabs('stt',b=>{SC=b.dataset.c;drawStand()}); tabs('kt',b=>{KC=b.dataset.c;drawKO()});
@@ -239,6 +256,28 @@ function autoCalc(e){
 ['input','keyup','change'].forEach(ev=>document.addEventListener(ev,autoCalc));
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('si')){const b=document.querySelector(`button[data-k="${e.target.dataset.key}"]`); if(b) b.click();}});
 function toast(t){let d=document.getElementById('toast'); if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d);} d.textContent=t; d.className='on'; clearTimeout(d._t); d._t=setTimeout(()=>d.className='',2200);}
+
+/* ---------- kits de bienvenida (solo organizador) ---------- */
+const KKEY='kit3'; let KIT={}, KF='all';
+const ALLP=[...PLAYERS.H.map(p=>[p,'H']),...PLAYERS.M.map(p=>[p,'M'])].sort((a,b)=>norm(a[0]).localeCompare(norm(b[0])));
+function hm(ts){const d=new Date(ts);return d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});}
+function drawKits(){
+  const sec=document.getElementById('kitsec'); sec.hidden=!ORG; if(!ORG) return;
+  const q=norm(document.getElementById('kq').value.trim());
+  const n=ALLP.filter(([p])=>KIT[p]).length;
+  document.getElementById('kc').textContent=`${n} / ${ALLP.length} entregados`;
+  document.getElementById('kl').innerHTML=ALLP.filter(([p])=>(!q||norm(p).includes(q))&&(KF==='all'||(KF==='si')===!!KIT[p]))
+    .map(([p,c])=>`<div class="kit ${KIT[p]?'on':''}" data-p="${esc(p)}"><span class="bx">${KIT[p]?'✓':''}</span><div><b>${esc(p)}</b><small>${c==='H'?'Future hombres':'Future mujeres'}${KIT[p]?' · entregado '+hm(KIT[p]):''}</small></div></div>`).join('')||'<div class="v">Nadie con ese filtro.</div>';
+}
+document.getElementById('kq').oninput=drawKits;
+tabs('kt2',b=>{KF=b.dataset.k;drawKits()});
+document.getElementById('kl').addEventListener('click',e=>{
+  const el=e.target.closest('.kit'); if(!el||!ORG) return; const p=el.dataset.p; el.classList.add('busy');
+  DB.loadKV([KKEY]).then(kv=>{const cur=kv[KKEY]||{}; if(cur[p]) delete cur[p]; else cur[p]=Date.now();
+    return DB.saveKV([{key:KKEY,value:cur}]).then(()=>{KIT=cur;drawKits();toast(cur[p]?'Kit entregado ✓':'Entrega desmarcada');});
+  }).catch(()=>{el.classList.remove('busy');toast('No se pudo guardar. Revisa la señal.');});
+});
+function loadKits(){return DB.loadKV([KKEY]).then(kv=>{KIT=kv[KKEY]||{};drawKits();});}
 /* ---------- modo organizador ---------- */
 function orgUI(email){
   const o=document.getElementById('org');
@@ -252,6 +291,7 @@ function orgUI(email){
   all();
 }
 load(); DB.sessionEmail().then(orgUI);
-if(DB.live(k=>{if(k===KEY) load();},s=>{document.getElementById('lv').hidden=s!=='SUBSCRIBED'})); 
+loadKits();
+if(DB.live(k=>{if(k===KEY) load(); if(k===KKEY) loadKits();},s=>{document.getElementById('lv').hidden=s!=='SUBSCRIBED'})); 
 setInterval(load,60000);
 </script></body></html>
