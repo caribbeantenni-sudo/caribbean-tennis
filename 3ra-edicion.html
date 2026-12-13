@@ -47,6 +47,15 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 .st tr.q td.p{color:var(--l)}.st tr.dq td.p{color:var(--t)}
 .st tr.out{opacity:.55}.st td.el{color:var(--g);font-size:13px}
 .leg2{font-size:13px;color:var(--g);margin:8px 0 0}
+.m.oncourt{border-left-color:#5ad17a;box-shadow:0 0 0 3px #5ad17a,0 6px 18px rgba(0,0,0,.18)}
+.oc{display:inline-block;background:#5ad17a;color:#04212e;font:800 11px 'Instrument Sans';border-radius:999px;padding:2px 8px;margin-left:6px;letter-spacing:.02em;text-transform:none}
+.ed .cl{background:#5ad17a;color:#04212e}.ed .ucl{background:transparent;color:var(--d);border:1px solid #b9c4c9}
+#nowsec{background:var(--s);border-radius:14px;padding:14px;margin-top:18px}
+#nowsec h2{margin:0 0 10px}.nl{display:grid;gap:8px}
+.nw{display:flex;gap:12px;align-items:center;background:var(--d2);border-radius:10px;padding:10px 12px;border-left:5px solid #5ad17a}
+.nw .cn{font:900 26px 'Big Shoulders Display';color:#5ad17a;min-width:44px;text-align:center;line-height:1}.nw .cn small{display:block;font:700 9px 'Instrument Sans';letter-spacing:.08em;color:var(--g)}
+.nw .tx{font-size:14px}.nw .tx div:first-child{font-size:11px;color:var(--g);text-transform:uppercase;letter-spacing:.06em}
+.nw.warn{border-left-color:var(--sa)}.nw.warn .cn{color:var(--sa)}
 .kor{margin-bottom:18px}.kor .th{font-family:'Big Shoulders Display';font-weight:900;font-size:22px;color:var(--l);margin:6px 0}
 .live[hidden]{display:none}.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--g)}.live:before{content:'';width:8px;height:8px;border-radius:50%;background:#5ad17a}
 .scroll{overflow-x:auto}
@@ -103,6 +112,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 <h1>Resultados <span>en vivo</span></h1>
 <div class="sub">Fase de grupos de 10:00 a.m. a 2:55 p.m. · Eliminación directa desde las 2:30 p.m. (mujeres) y 3:00 p.m. (hombres) <span id="lv" class="live" hidden>En vivo</span></div>
 <div class="search"><input id="q" placeholder="Busca tu nombre…" autocomplete="off"><div id="r" class="res"></div></div>
+<section id="nowsec" hidden><h2>🎾 En cancha ahora</h2><div class="nl" id="nl"></div></section>
 <h2>Tabla de posiciones</h2>
 <div class="tabs" id="stt"><button data-c="H" class="on">Future hombres</button><button data-c="M">Future mujeres</button></div>
 <div class="scroll"><table class="st" id="st"></table></div>
@@ -121,7 +131,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 <div class="kits" id="kl"></div>
 </section>
 <div class="orgbar" id="org"></div>
-<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v17</span></footer>
+<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v18</span></footer>
 </div>
 <script src="/vendor/supabase.js"></script><script src="/config.js"></script><script src="/db.js"></script>
 <script>
@@ -170,14 +180,15 @@ function drawStand(){
   document.getElementById('stl').textContent=(SC==='H'?'Del 1 al 7 pasan directo a octavos · del 8 al 25 juegan 16vos · ✓ = clasificación confirmada':'Las 8 primeras pasan a cuartos · ✓ = clasificación confirmada')+` · ${done} de ${tot} partidos jugados`+(done===0?' · Antes de empezar, la tabla va ordenada por ranking Elo':'');
 }
 function card(o){ /* o: {cat,key,kind,a,b,s,top,nn,lab} */
-  const s=o.s, w=s?(s[0]>s[1]?'win-a':'win-b'):'', ed=ORG&&o.a&&o.b;
+  const s=o.s, oc=!s&&CALL[o.key], w=s?(s[0]>s[1]?'win-a':'win-b'):'', ed=ORG&&o.a&&o.b;
   const cell=(i,name)=>{const v=s?s[i]:'';
     const right=ed?`<input class="si" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" id="${o.key}${i?'b':'a'}" data-key="${o.key}" data-kind="${o.kind}" data-side="${i}" value="${v}" placeholder="–">`
       :(s?`<span class="sc">${v}</span>`:'');
     return `<div class="row ${i?'rb':'ra'}"><b>${i?'<i>VS </i>':''}${name?nm(name):'<span class="tbd">Por definir</span>'}</b>${right}</div>`;};
   const short=n=>esc((n||'').split(' ')[0]);
-  const foot=ed?`<div class="ed"><button class="sv" data-k="${o.key}" data-kind="${o.kind}">${s?'Actualizar':'Guardar'}</button><button class="wo" data-wo="${o.key}" title="Walkover: un jugador no se presentó">W.O.</button>${s?`<button class="dl" data-del="${o.key}" data-kind="${o.kind}" title="Borrar resultado" aria-label="Borrar resultado">✕</button>`:''}<div class="wopick" id="${o.key}w" hidden><span>¿Quién <b>no</b> se presentó?</span><button data-wop="${o.key}" data-side="0" data-kind="${o.kind}">${short(o.a)}</button><button data-wop="${o.key}" data-side="1" data-kind="${o.kind}">${short(o.b)}</button></div><span class="msg" id="${o.key}m"></span></div>`:'';
-  return `<div class="m ${o.cat} ${w} ${s?'done':''} ${ed?'edit':''}">${o.nn?`<span class="nn">#${o.nn}</span>`:''}${o.top||(s&&s[2])?`<div class="ct">${o.top||''}${s&&s[2]?' <span class="wot">W.O.</span>':''}</div>`:''}${cell(0,o.a)}${cell(1,o.b)}${foot}</div>`;
+  const cb=ed&&!s?(oc?`<button class="ucl" data-call="${o.key}" title="Quitar de cancha">Quitar de cancha</button>`:`<button class="cl" data-call="${o.key}">📣 Llamar</button>`):'';
+  const foot=ed?`<div class="ed">${cb}<button class="sv" data-k="${o.key}" data-kind="${o.kind}">${s?'Actualizar':'Guardar'}</button><button class="wo" data-wo="${o.key}" title="Walkover: un jugador no se presentó">W.O.</button>${s?`<button class="dl" data-del="${o.key}" data-kind="${o.kind}" title="Borrar resultado" aria-label="Borrar resultado">✕</button>`:''}<div class="wopick" id="${o.key}w" hidden><span>¿Quién <b>no</b> se presentó?</span><button data-wop="${o.key}" data-side="0" data-kind="${o.kind}">${short(o.a)}</button><button data-wop="${o.key}" data-side="1" data-kind="${o.kind}">${short(o.b)}</button></div><span class="msg" id="${o.key}m"></span></div>`:'';
+  return `<div class="m ${o.cat} ${w} ${s?'done':''} ${ed?'edit':''} ${oc?'oncourt':''}">${o.nn?`<span class="nn">#${o.nn}</span>`:''}${o.top||(s&&s[2])||oc?`<div class="ct">${o.top||''}${s&&s[2]?' <span class="wot">W.O.</span>':''}${oc?` <span class="oc">En cancha · ${hm(oc)}</span>`:''}</div>`:''}${cell(0,o.a)}${cell(1,o.b)}${foot}</div>`;
 }
 function mcard(x){return card({cat:x.cat,key:'g'+x.n,kind:'g',a:x.a,b:x.b,s:R.g[x.n],nn:x.n,top:`${x.h} · Cancha ${x.c}`});}
 function grid(){
@@ -239,7 +250,7 @@ function search(){
   r.innerHTML=names.length?names.map(n=>`<div class="who">${nm(n)} ${pill(STA[n])}</div>`+D.filter(x=>x.a===n||x.b===n).map(x=>{const s=R.g[x.n];const me=x.a===n?0:1;
     return `<div class="pm"><b class="n">#${x.n}</b><div><div class="h">${x.h} · Cancha ${x.c}${s?` · <span class="sc">${s[me]}–${s[1-me]}</span>`:''}</div><div class="v">contra ${nm(x.a===n?x.b:x.a)}</div></div></div>`}).join('')).join(''):'<div class="v">No encontramos ese nombre.</div>';
 }
-function all(){drawStand();grid();drawKO();search();if(typeof drawKits==='function')drawKits();}
+function all(){drawNow();drawStand();grid();drawKO();search();if(typeof drawKits==='function')drawKits();}
 /* ---------- tabs ---------- */
 function tabs(id,fn){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(b);});}
 tabs('gt',b=>{F=b.dataset.f;grid()}); tabs('stt',b=>{SC=b.dataset.c;drawStand()}); tabs('kt',b=>{KC=b.dataset.c;drawKO()});
@@ -254,6 +265,13 @@ function valid(kind,id,a,b){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||!ORG) return;
+  if(b.dataset.call){const k=b.dataset.call; b.disabled=true;
+    DB.loadKV([CKEY]).then(kv=>{const cur=kv[CKEY]||{}; const on=!cur[k]; if(on) cur[k]=Date.now(); else delete cur[k];
+      return DB.saveKV([{key:CKEY,value:cur}]).then(()=>{CALL=cur;all();
+        if(on){const m=allMatches().find(x=>x.key===k); const busy=m&&nowList().filter(x=>x.ch===m.ch&&x.key!==k);
+          toast(busy&&busy.length?`⚠ Ojo: la cancha ${m.ch} ya tenía otro partido en juego`:'Partido llamado a cancha ✓');}
+        else toast('Partido quitado de cancha');});
+    }).catch(()=>{b.disabled=false;toast('No se pudo guardar. Revisa la señal.');}); return;}
   if(b.dataset.wo){const p=document.getElementById(b.dataset.wo+'w'); p.hidden=!p.hidden; return;}
   const key=b.dataset.k||b.dataset.del||b.dataset.wop; if(!key) return; const kind=b.dataset.kind; const id=kind==='g'?key.slice(1):key;
   const msg=document.getElementById(key+'m');
@@ -281,6 +299,22 @@ function autoCalc(e){
 ['input','keyup','change'].forEach(ev=>document.addEventListener(ev,autoCalc));
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('si')){const b=document.querySelector(`button[data-k="${e.target.dataset.key}"]`); if(b) b.click();}});
 function toast(t){let d=document.getElementById('toast'); if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d);} d.textContent=t; d.className='on'; clearTimeout(d._t); d._t=setTimeout(()=>d.className='',2200);}
+
+/* ---------- partidos llamados / en cancha ---------- */
+const CKEY='call3'; let CALL={};
+function allMatches(){
+  const out=D.map(x=>({key:'g'+x.n,s:R.g[x.n],a:x.a,b:x.b,ch:+x.c,lab:(x.cat==='H'?'Hombres':'Mujeres')+' · Grupos #'+x.n}));
+  ['H','M'].forEach(c=>koStruct(c).rounds.forEach(r=>r.ms.forEach(m=>out.push({key:m.id,s:m.s,a:m.a,b:m.b,ch:KCH[m.id],
+    lab:(c==='H'?'Hombres':'Mujeres')+' · '+(r.n==='Final'?'Final':r.n==='16vos'?'16vos':r.n+' '+m.id.slice(-1))}))));
+  return out;
+}
+function nowList(){return allMatches().filter(m=>CALL[m.key]&&!m.s).sort((x,y)=>x.ch-y.ch||CALL[x.key]-CALL[y.key]);}
+function drawNow(){
+  const L=nowList(), sec=document.getElementById('nowsec'); sec.hidden=!L.length; if(!L.length) return;
+  const cnt={}; L.forEach(m=>cnt[m.ch]=(cnt[m.ch]||0)+1);
+  document.getElementById('nl').innerHTML=L.map(m=>`<div class="nw ${cnt[m.ch]>1?'warn':''}"><div class="cn"><small>CANCHA</small>${m.ch}</div><div class="tx"><div>${esc(m.lab)} · llamado ${hm(CALL[m.key])}${cnt[m.ch]>1?' · ⚠ cancha repetida':''}</div><b>${m.a?esc(m.a):'Por definir'}</b> vs <b>${m.b?esc(m.b):'Por definir'}</b></div></div>`).join('');
+}
+function loadCalls(){return DB.loadKV([CKEY]).then(kv=>{CALL=kv[CKEY]||{};all();});}
 
 /* ---------- kits de bienvenida (solo organizador) ---------- */
 const KKEY='kit3'; let KIT={}, KF='all';
@@ -316,7 +350,7 @@ function orgUI(email){
   all();
 }
 load(); DB.sessionEmail().then(orgUI);
-loadKits();
-if(DB.live(k=>{if(k===KEY) load(); if(k===KKEY) loadKits();},s=>{document.getElementById('lv').hidden=s!=='SUBSCRIBED'})); 
-setInterval(load,60000);
+loadKits(); loadCalls();
+if(DB.live(k=>{if(k===KEY) load(); if(k===KKEY) loadKits(); if(k===CKEY) loadCalls();},s=>{document.getElementById('lv').hidden=s!=='SUBSCRIBED'})); 
+setInterval(()=>{load();loadCalls();},60000);
 </script></body></html>
