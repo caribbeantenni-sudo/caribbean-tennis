@@ -121,7 +121,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 <div class="kits" id="kl"></div>
 </section>
 <div class="orgbar" id="org"></div>
-<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v15</span></footer>
+<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v16</span></footer>
 </div>
 <script src="/vendor/supabase.js"></script><script src="/config.js"></script><script src="/db.js"></script>
 <script>
@@ -187,6 +187,7 @@ function grid(){
   document.getElementById('g').innerHTML=h;
 }
 /* ---------- eliminación directa ---------- */
+const KCH={"MQ1": 9, "HP10": 2, "HP11": 3, "HP12": 4, "HP13": 5, "HP14": 8, "HP15": 9, "HP8": 2, "HP9": 3, "HP16": 4, "HO3": 5, "HO4": 8, "HO5": 9, "HO1": 2, "HO2": 3, "HO6": 4, "HO7": 5, "HO8": 8, "HQ2": 9, "HQ1": 2, "HQ3": 3, "HQ4": 4, "MQ2": 5, "MQ3": 8, "MQ4": 9, "HS1": 2, "HS2": 3, "MS1": 4, "MS2": 5, "HF": 2, "MF": 3};
 const KT={"MQ1": "2:30", "HP10": "3:00", "HP11": "3:00", "HP12": "3:00", "HP13": "3:00", "HP14": "3:00", "HP15": "3:00", "HP16": "3:30", "HP8": "3:30", "HP9": "3:30", "HO3": "3:30", "HO4": "3:30", "HO5": "3:30", "HO1": "4:00", "HO2": "4:00", "HO6": "4:00", "HO7": "4:00", "HO8": "4:00", "HQ2": "4:00", "HQ1": "4:30", "HQ3": "4:30", "HQ4": "4:30", "MQ2": "4:30", "MQ3": "4:30", "MQ4": "4:30", "HS1": "5:00", "HS2": "5:00", "MS1": "5:00", "MS2": "5:00", "HF": "5:30", "MF": "5:30"};
 function koStruct(c){
   const st=standings(c).map(r=>r.p); const pos=i=>st[i-1]||null;
@@ -212,7 +213,7 @@ function koStruct(c){
 function drawKO(){
   const k=koStruct(KC); let h='';
   k.rounds.forEach(r=>{h+=`<div class="kor"><div class="th">${r.n} <span style="font:500 14px Instrument Sans;color:var(--g)">${r.h}</span></div><div class="grid">`+
-    r.ms.map((m,i)=>card({cat:KC,key:m.id,kind:'k',a:m.a,b:m.b,s:m.s,top:(r.lab?r.lab[i]+' · ':'')+KT[m.id]+' p.m.'})).join('')+'</div></div>';});
+    r.ms.map((m,i)=>card({cat:KC,key:m.id,kind:'k',a:m.a,b:m.b,s:m.s,top:(r.lab?r.lab[i]+' · ':'')+KT[m.id]+' p.m. · Cancha '+KCH[m.id]})).join('')+'</div></div>';});
   if(k.champ) h+=`<div class="search" style="text-align:center"><div class="k" style="margin:0">${KC==='H'?'Campeón':'Campeona'}</div><div class="who" style="color:var(--l);font-size:34px">${nm(k.champ)}</div></div>`;
   document.getElementById('ko').innerHTML=h;
 }
