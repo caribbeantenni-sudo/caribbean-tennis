@@ -91,6 +91,12 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 .kit.on{border-color:var(--l)}.kit.on .bx{background:var(--l);border-color:var(--l)}
 .kit b{display:block;font-size:15px}.kit small{color:var(--g);font-size:12px}
 .kit.busy{opacity:.5;pointer-events:none}
+
+.ed .wo{flex:0 0 auto;font:900 15px 'Big Shoulders Display';letter-spacing:.04em;border:0;border-radius:11px;padding:0 12px;background:#F29B7A;color:var(--d);cursor:pointer}
+.wopick[hidden]{display:none}
+.wopick{flex-basis:100%;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#fbe6dc;border-radius:10px;padding:8px;font-size:13px;color:var(--d)}
+.wopick button{font:700 14px 'Instrument Sans';border:0;border-radius:8px;padding:8px 12px;background:var(--d);color:var(--c);cursor:pointer}
+.wot{display:inline-block;background:#F29B7A;color:var(--d);border-radius:6px;padding:1px 6px;font:900 12px 'Big Shoulders Display';margin-left:4px}
 </style></head><body><div class="wrap">
 <header><a class="home" href="/"><img src="/favicon.svg" alt="">Caribbean Tennis</a><a href="/3ra-edicion.pdf" download>Descargar PDF</a></header>
 <div class="k">3ra Edición · Domingo 13 de diciembre · Parque de Raquetas</div>
@@ -115,7 +121,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 <div class="kits" id="kl"></div>
 </section>
 <div class="orgbar" id="org"></div>
-<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v13</span></footer>
+<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v14</span></footer>
 </div>
 <script src="/vendor/supabase.js"></script><script src="/config.js"></script><script src="/db.js"></script>
 <script>
@@ -169,8 +175,9 @@ function card(o){ /* o: {cat,key,kind,a,b,s,top,nn,lab} */
     const right=ed?`<input class="si" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" id="${o.key}${i?'b':'a'}" data-key="${o.key}" data-kind="${o.kind}" data-side="${i}" value="${v}" placeholder="–">`
       :(s?`<span class="sc">${v}</span>`:'');
     return `<div class="row ${i?'rb':'ra'}"><b>${i?'<i>VS </i>':''}${name?nm(name):'<span class="tbd">Por definir</span>'}</b>${right}</div>`;};
-  const foot=ed?`<div class="ed"><button class="sv" data-k="${o.key}" data-kind="${o.kind}">${s?'Actualizar':'Guardar'}</button>${s?`<button class="dl" data-del="${o.key}" data-kind="${o.kind}" title="Borrar resultado" aria-label="Borrar resultado">✕</button>`:''}<span class="msg" id="${o.key}m"></span></div>`:'';
-  return `<div class="m ${o.cat} ${w} ${s?'done':''} ${ed?'edit':''}">${o.nn?`<span class="nn">#${o.nn}</span>`:''}${o.top?`<div class="ct">${o.top}</div>`:''}${cell(0,o.a)}${cell(1,o.b)}${foot}</div>`;
+  const short=n=>esc((n||'').split(' ')[0]);
+  const foot=ed?`<div class="ed"><button class="sv" data-k="${o.key}" data-kind="${o.kind}">${s?'Actualizar':'Guardar'}</button><button class="wo" data-wo="${o.key}" title="Walkover: un jugador no se presentó">W.O.</button>${s?`<button class="dl" data-del="${o.key}" data-kind="${o.kind}" title="Borrar resultado" aria-label="Borrar resultado">✕</button>`:''}<div class="wopick" id="${o.key}w" hidden><span>¿Quién <b>no</b> se presentó?</span><button data-wop="${o.key}" data-side="0" data-kind="${o.kind}">${short(o.a)}</button><button data-wop="${o.key}" data-side="1" data-kind="${o.kind}">${short(o.b)}</button></div><span class="msg" id="${o.key}m"></span></div>`:'';
+  return `<div class="m ${o.cat} ${w} ${s?'done':''} ${ed?'edit':''}">${o.nn?`<span class="nn">#${o.nn}</span>`:''}${o.top||(s&&s[2])?`<div class="ct">${o.top||''}${s&&s[2]?' <span class="wot">W.O.</span>':''}</div>`:''}${cell(0,o.a)}${cell(1,o.b)}${foot}</div>`;
 }
 function mcard(x){return card({cat:x.cat,key:'g'+x.n,kind:'g',a:x.a,b:x.b,s:R.g[x.n],nn:x.n,top:`${x.h} · Cancha ${x.c}`});}
 function grid(){
@@ -231,15 +238,17 @@ function valid(kind,id,a,b){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||!ORG) return;
-  const key=b.dataset.k||b.dataset.del; if(!key) return; const kind=b.dataset.kind; const id=kind==='g'?key.slice(1):key;
+  if(b.dataset.wo){const p=document.getElementById(b.dataset.wo+'w'); p.hidden=!p.hidden; return;}
+  const key=b.dataset.k||b.dataset.del||b.dataset.wop; if(!key) return; const kind=b.dataset.kind; const id=kind==='g'?key.slice(1):key;
   const msg=document.getElementById(key+'m');
   let val=null;
-  if(b.dataset.k){const a=parseInt(document.getElementById(key+'a').value,10), c=parseInt(document.getElementById(key+'b').value,10);
+  if(b.dataset.wop){const t=kind==='g'?21:(/F$/.test(id)?21:11); val=b.dataset.side==='0'?[0,t,1]:[t,0,1];}
+  else if(b.dataset.k){const a=parseInt(document.getElementById(key+'a').value,10), c=parseInt(document.getElementById(key+'b').value,10);
     const err=valid(kind,id,a,c); if(err){msg.textContent=err;return} val=[a,c];}
   b.disabled=true; msg.textContent='Guardando…';
   DB.loadKV([KEY]).then(kv=>{const v=kv[KEY]||{}; const cur={g:v.g||{},k:v.k||{}};
     if(val) cur[kind][id]=val; else delete cur[kind][id];
-    return DB.saveKV([{key:KEY,value:cur}]).then(()=>{R=cur;all();toast(val?'Resultado guardado ✓':'Resultado borrado');});
+    return DB.saveKV([{key:KEY,value:cur}]).then(()=>{R=cur;all();toast(val?(val[2]?'W.O. registrado ✓':'Resultado guardado ✓'):'Resultado borrado');});
   }).catch(()=>{msg.textContent='No se pudo guardar. Revisa la señal e intenta otra vez.';b.disabled=false;});
 });
 /* marcador automático: en grupos el otro = 21 − el que escribes; en eliminación, si el que escribes no llega a la meta, el otro es la meta */
