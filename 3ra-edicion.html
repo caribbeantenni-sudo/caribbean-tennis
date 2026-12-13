@@ -121,7 +121,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--s);
 <div class="kits" id="kl"></div>
 </section>
 <div class="orgbar" id="org"></div>
-<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v14</span></footer>
+<footer><span>3ra Edición Caribbean Tennis · Domingo 13 de diciembre · Parque de Raquetas</span><span>@caribeantennis · v15</span></footer>
 </div>
 <script src="/vendor/supabase.js"></script><script src="/config.js"></script><script src="/db.js"></script>
 <script>
@@ -242,7 +242,7 @@ document.addEventListener('click',e=>{
   const key=b.dataset.k||b.dataset.del||b.dataset.wop; if(!key) return; const kind=b.dataset.kind; const id=kind==='g'?key.slice(1):key;
   const msg=document.getElementById(key+'m');
   let val=null;
-  if(b.dataset.wop){const t=kind==='g'?21:(/F$/.test(id)?21:11); val=b.dataset.side==='0'?[0,t,1]:[t,0,1];}
+  if(b.dataset.wop){const t=11; val=b.dataset.side==='0'?[0,t,1]:[t,0,1];}  /* W.O. siempre 11-0 */
   else if(b.dataset.k){const a=parseInt(document.getElementById(key+'a').value,10), c=parseInt(document.getElementById(key+'b').value,10);
     const err=valid(kind,id,a,c); if(err){msg.textContent=err;return} val=[a,c];}
   b.disabled=true; msg.textContent='Guardando…';
